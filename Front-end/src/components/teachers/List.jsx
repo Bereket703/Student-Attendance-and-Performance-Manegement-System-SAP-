@@ -8,6 +8,29 @@ const List = () => {
   const [teachers, setTeachers] = useState([]);
   const [teacherLoading, setTeacherLoading] = useState(false);
   const [filteredTeachers, setFilteredTeachers] = useState([]);
+  const customStyles = {
+  headCells: {
+    style: {
+      justifyContent: "center",
+      fontWeight: "bold",
+      fontSize: "14px",
+    },
+  },
+  cells: {
+    style: {
+      justifyContent: "center",
+      padding: "8px",
+    },
+  },
+  rows: {
+    style: {
+      minHeight: "50px", // custom row height
+    },
+  },
+};
+
+
+   
 
   const onTeacherDelete = (id) => {
     const newTeachers = teachers.filter((t) => t._id !== id);
@@ -83,12 +106,17 @@ if (response.data.success) {
           </div>
 
           <div className="data-table-container">
-            <DataTable
-              columns={teacherColumns}
-              data={filteredTeachers}
-              pagination
-              highlightOnHover
-            />
+          
+
+<DataTable
+  columns={teacherColumns}
+  data={filteredTeachers}
+  pagination
+  highlightOnHover
+  customStyles={customStyles}  // ✅ apply your styles
+/>
+
+
           </div>
         </div>
       )}

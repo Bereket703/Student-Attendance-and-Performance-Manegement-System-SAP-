@@ -7,7 +7,6 @@ import {
   FaUsersCog,
   FaClipboardList,
   FaBook,
-  FaChartBar,
   FaCog,
   FaSignOutAlt
 } from "react-icons/fa";
@@ -42,20 +41,30 @@ const AdminSidebar = () => {
       </NavLink>
 
       <NavLink to="/admin-dashboard/attendance" className={({isActive}) => isActive ? 'nav-link active' : 'nav-link'}>
-        <FaClipboardList /><span>Manage Attendance</span>
+        <FaClipboardList /><span>Manage Attendance Reports</span>
       </NavLink>
 
-      <NavLink to="/admin-dashboard/reports" className={({isActive}) => isActive ? 'nav-link active' : 'nav-link'}>
-        <FaChartBar /><span>Reports</span>
-      </NavLink>
 
-      <NavLink to="/admin-dashboard/settings" className={({isActive}) => isActive ? 'nav-link active' : 'nav-link'}>
+
+      <NavLink to="/admin-dashboard/setting" className={({isActive}) => isActive ? 'nav-link active' : 'nav-link'}>
         <FaCog /><span>Settings</span>
       </NavLink>
 
-      <div className="logout">
-        <FaSignOutAlt /><span>Logout</span>
-      </div>
+<div
+  className="logout"
+  onClick={() => {
+    if (window.confirm("Are you sure you want to logout?")) {
+      localStorage.removeItem("token");
+      window.location.href = "/login";
+    }
+  }}
+  style={{ cursor: "pointer" }}
+>
+  <FaSignOutAlt />
+  <span>Logout</span>
+</div>
+
+
     </div>
   );
 };

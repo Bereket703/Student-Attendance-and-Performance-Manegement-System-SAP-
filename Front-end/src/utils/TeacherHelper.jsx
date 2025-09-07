@@ -29,34 +29,58 @@ export const fetchCourse = async () => {
 };
 
 export const teacherColumns = [
-  { name: "S No", selector: (row) => row.sno },
+  {
+    name: "S.No",
+    selector: (row) => row.sno,
+    width: "70px",
+    center: true,   // ✅ this is valid
+  },
+  {
+    name: "Full Name",
+    selector: (row) => row.fullName,
+    sortable: true,
+  },
+  {
+    name: "Email",
+    selector: (row) => row.email,
+    sortable: true,
+  },
+  {
+    name: "Gender",
+    selector: (row) => row.gender,
+    center: true,
+  },
+  {
+    name: "Course",
+    selector: (row) => row.course,
+  },
   {
     name: "Profile",
-    selector: (row) => (
+    cell: (row) => (
       <img
-        src={row.profileImage || "/default-avatar.png"}
+        src={row.profileImage}
         alt={row.fullName}
-        style={{
-          width: "40px",
-          height: "40px",
-          borderRadius: "50%",
-          objectFit: "cover",
-        }}
+        width={40}
+        height={40}
+        style={{ borderRadius: "50%" }}
       />
     ),
-    width: "80px",
+    center: true,
   },
-  { name: "Full Name", selector: (row) => row.fullName, sortable: true },
-  { name: "Email", selector: (row) => row.email },
-  { name: "Gender", selector: (row) => row.gender },
-  { name: "Course", selector: (row) => row.course },
-  { name: "Action", selector: (row) => row.action },
-]
+ {
+  name: "Actions",
+  cell: (row) => row.action, // ✅ will render your JSX properly
+  center: true,
+}
+
+];
+
 
 export const TeacherButtons = ({ _id, onTeacherDelete }) => {
   const navigate = useNavigate();
 
   const handleDelete = async (id) => {
+    
     if (!window.confirm("Do you want to delete this teacher?")) return;
 
     try {
@@ -85,9 +109,17 @@ export const TeacherButtons = ({ _id, onTeacherDelete }) => {
       >
         EDIT
       </button>
+      <button
+        className="btn-edit"
+        onClick={() => navigate(`/admin-dashboard/teacher/${_id}`)}
+      >
+        View
+      </button>
       <button className="btn-delete" onClick={() => handleDelete(_id)}>
         DELETE
       </button>
+ 
+
     </div>
   );
 };

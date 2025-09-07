@@ -19,16 +19,11 @@ const addTeacher = async (req, res) => {
   try {
     const { fullName, email, gender, dob, course, password, role } = req.body;
 
-    // Check if user already exists
     const existingUser = await User.findOne({ email });
-    if (existingUser) {
-      return res.status(400).json({ success: false, error: "User already exists" });
-    }
+    if (existingUser) return res.status(400).json({ success: false, error: "User already exists" });
 
-    // Hash password
     const hashPassword = await bcrypt.hash(password, 10);
 
-    // Create User
     const newUser = new User({
       fullName,
       email,
@@ -39,10 +34,9 @@ const addTeacher = async (req, res) => {
     });
     const savedUser = await newUser.save();
 
-    // Create Teacher
     const newTeacher = new Teacher({
       userId: savedUser._id,
-      teacherId: generateTeacherId(), // auto-generated
+      teacherId: generateTeacherId(),
       fullName,
       email,
       gender,
@@ -53,7 +47,6 @@ const addTeacher = async (req, res) => {
     });
 
     await newTeacher.save();
-
     return res.status(200).json({ success: true, message: "Teacher created" });
   } catch (error) {
     console.error("Add Teacher Error:", error);
@@ -64,7 +57,7 @@ const addTeacher = async (req, res) => {
 // Get Teachers
 const getTeacher = async (req, res) => {
   try {
-    const teachers = await Teacher.find(); // remove populate if course is not a ref
+    const teachers = await Teacher.find();
     return res.status(200).json({ success: true, teachers });
   } catch (error) {
     console.error("Get Teacher Error:", error);
@@ -72,4 +65,68 @@ const getTeacher = async (req, res) => {
   }
 };
 
-export { addTeacher, upload, getTeacher };
+// Update Teacher
+const updateTeacher = async (req, res) => {
+  try {
+    const { id } = req.params;
+    console.log("Request body:", req.body);
+    console.log("Uploaded file:", req.file);
+
+    const { fullName, email, gender, dob, course, password, role } = req.body;
+
+    const teacher = await Teacher.findById(id);
+    if (!teacher) return res.status(404).json({ success: false, error: "Teacher not found" });
+
+    if (fullName) teacher.fullName = fullName;
+    if (email) teacher.email = email;
+    if (gender) teacher.gender = gender;
+    if (dob) teacher.dob = new Date(dob);
+    if (course) teacher.course = course;
+    if (role) teacher.role = role;
+    if (req.file) teacher.image = req.file.filename;
+    if (password) teacher.password = await bcrypt.hash(password, 10);
+
+    await teacher.save();
+    res.status(200).json({ success: true, message: "Teacher updated successfully", teacher });
+
+  } catch (error) {
+    console.error("Update Teacher Error:", error);
+    res.status(500).json({ success: false, error: error.message || "Server error while updating teacher" });
+  }
+};
+
+
+// Delete Teacher
+const deleteTeacher = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const deletedTeacher = await Teacher.findByIdAndDelete(id);
+    if (!deletedTeacher) return res.status(404).json({ success: false, error: "Teacher not found" });
+    return res.status(200).json({ success: true, teacher: deletedTeacher });
+  } catch (error) {
+    console.error("Delete Teacher Error:", error);
+    return res.status(500).json({ success: false, error: "Server error" });
+  }
+};
+
+// Get single teacher by ID
+const getTeacherById = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // Find teacher and populate course
+    const teacher = await Teacher.findById(id).populate("course", "course_name");
+    if (!teacher) {
+      return res.status(404).json({ success: false, error: "Teacher not found" });
+    }
+
+    return res.status(200).json({ success: true, teacher });
+  } catch (error) {
+    console.error("Get Teacher Error:", error);
+    return res.status(500).json({ success: false, error: "Server error while fetching teacher" });
+  }
+};
+
+export { getTeacherById, addTeacher, getTeacher, updateTeacher, deleteTeacher, upload };
+
+
