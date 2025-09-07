@@ -8,7 +8,7 @@ const NavBar = () => {
   return (
     <nav className="top-navbar">
       <div className="navbar-left">
-        <p>Welcome, {user?.name || "Admin"}</p>
+        <p>Welcome,to {user?.name || "Admin"} page</p>
       </div>
     </nav>
   );

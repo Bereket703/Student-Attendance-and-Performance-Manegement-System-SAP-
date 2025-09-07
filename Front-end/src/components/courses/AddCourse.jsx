@@ -16,33 +16,36 @@ const AddCourse = () => {
     setCourse({ ...course, [name]: value });
   };
 
-  // Handle form submission
-  const handleSubmit = async (e) => {
-    e.preventDefault(); 
 
-    try {
-      const response = await axios.post(
-        "http://localhost:4000/api/course/add",
-        course,
-        {
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("token")}`
-          }
-        }
-      );
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-      if (response.data.success) {
-        navigate("/admin-dashboard/course");
+  try {
+    const response = await axios.post(
+      "http://localhost:4000/api/course/add",
+      course,
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
       }
-    } catch (error) {
-      if (error.response && error.response.data?.error) {
-        alert(error.response.data.error);
-      } else {
-        alert("Server error. Please try again later.");
-      }
+    );
+
+    if (response.data.success) {
+      navigate("/admin-dashboard/course");
     }
-  };
+  } catch (error) {
+    console.error("Course add error:", error); 
+
+    if (error.response && error.response.data?.error) {
+      alert(error.response.data.error);
+    } else {
+      alert("Server error. Please try again later.");
+    }
+  }
+};
+
 
   return (
     <div className="add-course-container">

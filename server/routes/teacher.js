@@ -1,13 +1,17 @@
-import express from 'express'
-import authMiddleware from '../middleware/authMiddleware.js'
-import { addTeacher , upload} from '../controllers/teacherController.js';
 
-const router = express();
+import express from "express";
+import { addTeacher, upload ,getTeacher} from "../controllers/teacherController.js";
+import authMiddleware from "../middleware/authMiddleware.js";
 
-router.post("/add",authMiddleware,upload.single('image'), addTeacher)
-//router.get("/course",authMiddleware, getCourses)
+const router = express.Router();
+
+// Use upload.single("image") to handle image upload
+router.post("/add", authMiddleware, upload.single("image"), addTeacher);
+router.get("/",authMiddleware, getTeacher);
 //router.get("/:id",authMiddleware, getCourse)
 //router.put("/:id",authMiddleware, updateCourse)
 //router.delete("/:id",authMiddleware, deleteCourse)
 
-export default router
+export default router;
+
+

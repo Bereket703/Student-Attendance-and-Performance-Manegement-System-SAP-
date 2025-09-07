@@ -1,13 +1,20 @@
-import express from 'express'
-import authMiddleware from '../middleware/authMiddleware.js'
-import { addCourse,getCourses,getCourse ,updateCourse,deleteCourse} from '../controllers/courseController.js';
+import express from "express";
+import {
+  getCourses,
+  addCourse,
+  getCourse,
+  updateCourse,
+  deleteCourse,
+} from "../controllers/courseController.js";
+import authMiddleware from "../middleware/authMiddleware.js";
 
-const router = express();
+const router = express.Router();
 
-router.post("/add",authMiddleware, addCourse)
-router.get("/course",authMiddleware, getCourses)
-router.get("/:id",authMiddleware, getCourse)
-router.put("/:id",authMiddleware, updateCourse)
-router.delete("/:id",authMiddleware, deleteCourse)
 
-export default router
+router.get("/", authMiddleware, getCourses);
+router.post("/add", authMiddleware, addCourse);
+router.get("/:id", authMiddleware, getCourse);
+router.put("/:id", authMiddleware, updateCourse);
+router.delete("/:id", authMiddleware, deleteCourse);
+
+export default router;

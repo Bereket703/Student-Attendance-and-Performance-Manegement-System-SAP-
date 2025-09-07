@@ -8,4 +8,6 @@ const router = express.Router()
 router.post('/login', login)
 router.get('/verify', authMiddleWare, verify)
 
+
+
 export default router;

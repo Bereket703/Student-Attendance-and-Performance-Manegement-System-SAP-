@@ -1,61 +1,71 @@
-import Course from "../models/Course.js"
+import Course from "../models/Course.js";
 
-const getCourses = async ( req,res) =>{
-try {
-    const course = await Course.find()
-    return res.status(200).json({success: true, course})
-} catch (error) {
-    return res.status(500).json({success:false, error: "get course server error"})
-}
-}
-const addCourse = async (req,res) =>{
-    try {
-        const {course_name, description} = req.body
-        const newCourse = new Course({
-         course_name,
-         description
-        })
-        await newCourse.save()
-        return res.status(200).json({success: true,course: newCourse})
-    } catch (error) {
-        return res.status(500).json({success:false, error: "add course server error"})
-        
-    }
-}
-const getCourse = async (req,res) =>{
-    try {
-        const {id} =req.params;
-        const course = await Course.findById({_id:id})
-        return res.status(200).json({success: true, course})
-} catch (error) {
-    return res.status(500).json({success:false, error: "get course server error"})
-}
-        
-    }
+// Get all courses
+const getCourses = async (req, res) => {
+  try {
+    const courses = await Course.find();
+    return res.status(200).json({ success: true, courses });
+  } catch (error) {
+    console.error("getCourses error:", error);
+    return res.status(500).json({ success: false, error: "Server error" });
+  }
+};
 
-const updateCourse = async (req,res) =>{
-   try {
-    const {id} = req.params;
-    const {course_name,description} = req.body;
-    const updateCourse = await Course.findOneAndUpdate({_id:id},{
-        course_name,
-        description
-    })
-    return res.status(200).json({success: true, updateCourse})
+// Add a new course
+const addCourse = async (req, res) => {
+  try {
+    const { course_name, description } = req.body;
+    const newCourse = new Course({ course_name, description });
+    await newCourse.save();
+    return res.status(200).json({ success: true, course: newCourse });
+  } catch (error) {
+    console.error("addCourse error:", error);
+    return res.status(500).json({ success: false, error: "Server error" });
+  }
+};
 
-   }catch (error) {
-    return res.status(500).json({success:false, error: "edit course server error"})
-}
-}
-const deleteCourse = async (req,res) => {
-     try {
-    const {id} = req.params;
-    const deleteCourse = await Course.findByIdAndDelete({_id:id})
-    return res.status(200).json({success: true, deleteCourse})
+// Get single course by ID
+const getCourse = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const course = await Course.findById(id);
+    if (!course) return res.status(404).json({ success: false, error: "Course not found" });
+    return res.status(200).json({ success: true, course });
+  } catch (error) {
+    console.error("getCourse error:", error);
+    return res.status(500).json({ success: false, error: "Server error" });
+  }
+};
 
-   }catch (error) {
-    return res.status(500).json({success:false, error: "delete course server error"})
-}
-}
-export {getCourses ,addCourse ,getCourse, updateCourse , deleteCourse}
+// Update course
+const updateCourse = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { course_name, description } = req.body;
+    const updatedCourse = await Course.findByIdAndUpdate(
+      id,
+      { course_name, description },
+      { new: true }
+    );
+    if (!updatedCourse) return res.status(404).json({ success: false, error: "Course not found" });
+    return res.status(200).json({ success: true, course: updatedCourse });
+  } catch (error) {
+    console.error("updateCourse error:", error);
+    return res.status(500).json({ success: false, error: "Server error" });
+  }
+};
 
+// Delete course
+const deleteCourse = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const deletedCourse = await Course.findByIdAndDelete(id);
+    if (!deletedCourse) return res.status(404).json({ success: false, error: "Course not found" });
+    return res.status(200).json({ success: true, course: deletedCourse });
+  } catch (error) {
+    console.error("deleteCourse error:", error);
+    return res.status(500).json({ success: false, error: "Server error" });
+  }
+};
+
+export { getCourses, addCourse, getCourse, updateCourse, deleteCourse };

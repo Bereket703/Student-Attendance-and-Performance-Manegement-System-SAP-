@@ -7,7 +7,8 @@ const login = async (req, res) => {
     const { email, password } = req.body;
 
     // check if user exists
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email: email.toLowerCase().trim() });
+
     if (!user) {
       return res.status(404).json({ success: false, error: "User Not Found" });
     }
@@ -26,15 +27,16 @@ const login = async (req, res) => {
     );
 
     // success response
-    return res.status(200).json({
-      success: true,
-      token,
-      user: {
-        _id: user._id,
-        name: user.name,
-        role: user.role,
-      },
-    });
+   return res.status(200).json({
+  success: true,
+  token,
+  user: {
+    _id: user._id,
+    fullName: user.fullName, 
+    role: user.role,
+  },
+});
+
 
   } catch (error) {
     return res.status(500).json({ success: false, error: error.message });

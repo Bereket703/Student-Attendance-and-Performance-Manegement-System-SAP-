@@ -1,70 +1,75 @@
-import Teacher from "../models/Teacher.js"
-import User from "../models/User.js"
-import bcrypt from 'bcrypt'
+import Teacher from "../models/Teacher.js";
+import User from "../models/User.js";
+import bcrypt from "bcrypt";
 import multer from "multer";
+import path from "path";
 
-const storage =  multer.diskStorage({
-    destination: (req ,file ,cb) =>{
-        cb(null, "public/uploads")
-    },
-    filename: (req, file, cb) =>{
-        cb(null, Data.now() = path.extname(file.originalname))
+// Multer storage
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, "public/uploads"),
+  filename: (req, file, cb) => cb(null, Date.now() + path.extname(file.originalname)),
+});
+const upload = multer({ storage });
+
+// Helper to generate unique teacherId
+const generateTeacherId = () => `TCHR${Date.now()}${Math.floor(1000 + Math.random() * 9000)}`;
+
+// Add Teacher
+const addTeacher = async (req, res) => {
+  try {
+    const { fullName, email, gender, dob, course, password, role } = req.body;
+
+    // Check if user already exists
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return res.status(400).json({ success: false, error: "User already exists" });
     }
-})
 
-const upload = multer({storage:storage})
+    // Hash password
+    const hashPassword = await bcrypt.hash(password, 10);
 
-const addTeacher = async (req , res) =>{
-    try {
+    // Create User
+    const newUser = new User({
+      fullName,
+      email,
+      gender,
+      password: hashPassword,
+      role: role || "teacher",
+      image: req.file ? req.file.filename : "",
+    });
+    const savedUser = await newUser.save();
 
-    
-const { 
-    teacherId, 
-    userId, 
-    fullName, 
-    email, 
-    gender, 
-    dob, 
-    course, 
-    password,
-    role
-    } = req.body;
+    // Create Teacher
+    const newTeacher = new Teacher({
+      userId: savedUser._id,
+      teacherId: generateTeacherId(), // auto-generated
+      fullName,
+      email,
+      gender,
+      dob,
+      course,
+      password: hashPassword,
+      image: req.file ? req.file.filename : "",
+    });
 
+    await newTeacher.save();
 
+    return res.status(200).json({ success: true, message: "Teacher created" });
+  } catch (error) {
+    console.error("Add Teacher Error:", error);
+    return res.status(500).json({ success: false, error: "Server error in adding a teacher" });
+  }
+};
 
-const user = await User.findOne({email})
-if(user){
-    return res.status(400).json({success: false,error: " user already registered on teacher list"});
-    
-}
-const hashPassword = await bcrypt.hash(password,10)
-const newUser = new User({
-    fullName,
-    email,
-    gender,
-    password:hashPassword,
-    role,
-    image: req.file ? req.file.filename: ""
-    
-})
-const savedUser = await newUser.save()
-const newTeacher = new Teacher({
-    userId: savedUser._id,
-    teacherId,
-    fullName,
-    email,
-    gender,
-    dob,
-    course,
-    password: await bcrypt.hash(password, 10),
-    image,
+// Get Teachers
+const getTeacher = async (req, res) => {
+  try {
+    const teachers = await Teacher.find(); // remove populate if course is not a ref
+    return res.status(200).json({ success: true, teachers });
+  } catch (error) {
+    console.error("Get Teacher Error:", error);
+    return res.status(500).json({ success: false, error: "Server error while fetching teachers" });
+  }
+};
 
-})
-await newTeacher.save()
-return res.status(200).json({success:true, message: "teacher created"})
-    } catch(error) {
-        return res.status(500).json({success:false, error: "server erroe  in adding a teacher"})
-
-    }
-}
-export {addTeacher , upload}
+export { addTeacher, upload, getTeacher };
